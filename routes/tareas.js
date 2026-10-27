@@ -3,10 +3,11 @@ const router = express.Router();
 
 const Tarea = require("../models/Tarea");
 
-
 // Obtener todas las tareas
 router.get("/", async (req, res) => {
     try {
+        console.log("Estado de conexión del modelo:", Tarea.db.readyState);
+
         const tareas = await Tarea.find();
         res.json(tareas);
 
@@ -18,6 +19,22 @@ router.get("/", async (req, res) => {
     }
 });
 
+// Crear una nueva tarea
+router.post("/", async (req, res) => {
+    try {
+        const nuevaTarea = new Tarea(req.body);
+
+        const tareaGuardada = await nuevaTarea.save();
+
+        res.status(201).json(tareaGuardada);
+
+    } catch (error) {
+        res.status(400).json({
+            mensaje: "Error al crear la tarea",
+            error: error.message
+        });
+    }
+});
 
 // Obtener una tarea por ID
 router.get("/:id", async (req, res) => {
@@ -39,36 +56,6 @@ router.get("/:id", async (req, res) => {
         });
     }
 });
-
-
-// Crear una tarea
-router.post("/", async (req, res) => {
-    try {
-
-        console.log(req.body);
-        const nuevaTarea = new Tarea({
-            titulo: req.body.titulo,
-            descripcion: req.body.descripcion,
-            fechaLimite: req.body.fechaLimite,
-            completada: req.body.completada,
-            prioridad: req.body.prioridad,
-            etiquetas: req.body.etiquetas
-        });
-
-        await nuevaTarea.save();
-
-        res.status(201).json(nuevaTarea);
-
-    } catch (error) {
-        console.error(error);
-
-        res.status(500).json({
-            mensaje: "Error al guardar la tarea",
-            error: error.message
-        });
-    }
-});
-
 
 // Actualizar una tarea
 router.put("/:id", async (req, res) => {
@@ -95,7 +82,6 @@ router.put("/:id", async (req, res) => {
     }
 });
 
-
 // Eliminar una tarea
 router.delete("/:id", async (req, res) => {
     try {
@@ -119,7 +105,6 @@ router.delete("/:id", async (req, res) => {
         });
     }
 });
-
 
 // Marcar tarea como completada
 router.put("/:id/completar", async (req, res) => {
@@ -150,7 +135,6 @@ router.put("/:id/completar", async (req, res) => {
     }
 });
 
-
 // Obtener tareas por prioridad
 router.get("/prioridad/:nivel", async (req, res) => {
     try {
@@ -167,7 +151,6 @@ router.get("/prioridad/:nivel", async (req, res) => {
         });
     }
 });
-
 
 // Obtener tareas próximas a vencer
 router.get("/proximas-vencer/:dias", async (req, res) => {
@@ -195,6 +178,5 @@ router.get("/proximas-vencer/:dias", async (req, res) => {
         });
     }
 });
-
 
 module.exports = router;

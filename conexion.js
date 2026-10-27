@@ -9,4 +9,11 @@ mongoose.connect(process.env.MONGO_URL, {
 })
 .catch((error) => {
     console.log("Error de conexión MongoDB:", error.message);
+
+    if (error.reason?.servers) {
+        for (const [servidor, detalle] of error.reason.servers) {
+            console.log("Servidor:", servidor);
+            console.log("Error específico:", detalle.error);
+        }
+    }
 });
